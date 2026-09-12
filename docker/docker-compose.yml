@@ -1,0 +1,65 @@
+services:
+  # PostgreSQL with pgvector extension enabled
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: scms-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-scms_db}
+      POSTGRES_USER: ${DB_USER:-scms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-scms_secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-scms_user} -d ${DB_NAME:-scms_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - scms-network
+
+  # Redis for token blacklist, caching, and rate limiting
+  redis:
+    image: redis:7-alpine
+    container_name: scms-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - scms-network
+
+  # MinIO for local S3-compatible file storage (optional local evidence store)
+  minio:
+    image: minio/minio:latest
+    container_name: scms-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - scms-network
+
+networks:
+  scms-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:scms_db}}
+    username: ${DB_USER:scms_user}
+    password: ${DB_PASSWORD:scms_secure_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+logging:
+  level:
+    com.school.complaint: DEBUG
+    org.springframework.security: INFO
