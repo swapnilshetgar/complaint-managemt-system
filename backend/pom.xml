@@ -134,6 +134,14 @@
                     </excludes>
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-Djansi.passthrough=true -Dorg.fusesource.jansi.Ansi.disable=true</argLine>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
